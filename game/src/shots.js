@@ -17,13 +17,13 @@ export function stageShot(name, plane, mission) {
   } else if (name === 'approach') {
     RINGS.forEach((r) => { r.done = true; });
     mission.ringIndex = 5; mission.score = 640;
-    plane.x = 26; plane.z = 3160; plane.alt = 128; plane.heading = 0.02;
+    plane.x = 18; plane.z = 3290; plane.alt = 96; plane.heading = 0.02;
     plane.roll = 0.04; plane.pitch = -0.06; plane.speed = 68; plane.throttle = 0.34; plane.gear = true;
   } else if (name === 'landed') {
     RINGS.forEach((r, i) => { r.done = i < 4; if (i === 4) r.missed = true; });
     mission.ringIndex = 5; mission.score = 1087;
     mission.phase = PHASE.DEBRIEF;
-    plane.x = 4; plane.z = 3980; plane.alt = 8; plane.heading = 0;
+    plane.x = 4; plane.z = 3630; plane.alt = 8; plane.heading = 0;
     plane.speed = 12; plane.throttle = 0; plane.landed = true; plane.onGround = true;
     plane.touchdownVs = -210; plane.touchdownSpeed = 34; plane.fuel = 41;
     mission.result = 'TOUCHDOWN — mail delivered. Landing +300, softness +145, fuel bonus +164.';

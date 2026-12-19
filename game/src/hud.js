@@ -40,8 +40,9 @@ export function drawHud(ctx, p, mission) {
   ctx.fillText(String(p.displayVs ?? 0), 152, VIEW.height - 92);
   bar(ctx, 152, VIEW.height - 76, 140, 12, p.throttle, '#e2724f', 'THR');
   bar(ctx, 152, VIEW.height - 46, 140, 12, p.fuel / 100, p.fuel < 25 ? '#ff5347' : '#57d977', 'FUEL');
-  ctx.fillStyle = p.gear ? '#57d977' : '#8a93a3'; ctx.font = '800 14px system-ui';
-  ctx.fillText(p.gear ? 'GEAR ▼ DOWN' : 'GEAR ▲ UP', 152, VIEW.height - 108 + 88);
+  ctx.fillStyle = p.gear ? '#57d977' : '#8a93a3'; ctx.font = '800 13px system-ui'; ctx.textAlign = 'right';
+  ctx.fillText(p.gear ? 'GEAR ▼ DOWN' : 'GEAR ▲ UP', 300, VIEW.height - 124);
+  ctx.textAlign = 'left';
   // mission panel
   panel(ctx, W - 318, VIEW.height - 148, 300, 130);
   ctx.textAlign = 'left'; ctx.fillStyle = '#9fb4c8'; ctx.font = '700 12px system-ui';

@@ -38,15 +38,35 @@ export function drawWorld(ctx, p, mission, t) {
   for (let i = 0; i < 5; i += 1) ctx.fillRect(0, VIEW.horizon + 26 + i * 44 + Math.sin(t * 0.7 + i) * 3, W, 3);
 
   const proj = projector(p);
-  // island outline
-  const shore = [];
+  // island: fill each contiguous run of shore points that is in front of the camera, so the
+  // landmass is drawn even when part of it wraps behind the plane.
+  ctx.fillStyle = '#69a357';
+  let run = [];
+  const flush = () => {
+    if (run.length >= 3) {
+      ctx.beginPath();
+      run.forEach((q, i) => (i ? ctx.lineTo(q.x, q.y) : ctx.moveTo(q.x, q.y)));
+      ctx.closePath(); ctx.fill();
+    }
+    run = [];
+  };
   for (let i = 0; i <= 44; i += 1) {
     const a = (i / 44) * Math.PI * 2;
     const x = WORLD.islandCx + Math.cos(a) * WORLD.islandRx;
     const z = WORLD.islandCz + Math.sin(a) * WORLD.islandRz;
-    shore.push(proj(x, 4, z));
+    const q = proj(x, 4, z);
+    if (q && q.x > -900 && q.x < VIEW.width + 900 && q.y > -500 && q.y < VIEW.height + 500) run.push(q);
+    else flush();
   }
-  if (shore.every(Boolean)) { ctx.fillStyle = '#69a357'; ctx.beginPath(); shore.forEach((q, i) => (i ? ctx.lineTo(q.x, q.y) : ctx.moveTo(q.x, q.y))); ctx.closePath(); ctx.fill(); }
+  flush();
+  // sandy beach rim at the island centre's scale, so the coast reads even at distance
+  const centre = proj(WORLD.islandCx, 3, WORLD.islandCz);
+  if (centre) {
+    ctx.fillStyle = 'rgba(232,205,150,.5)';
+    ctx.beginPath(); ctx.ellipse(centre.x, centre.y, WORLD.islandRx * centre.s * 1.01, WORLD.islandRx * centre.s * 0.30, 0, 0, 7); ctx.fill();
+    ctx.fillStyle = '#69a357';
+    ctx.beginPath(); ctx.ellipse(centre.x, centre.y, WORLD.islandRx * centre.s * 0.97, WORLD.islandRx * centre.s * 0.285, 0, 0, 7); ctx.fill();
+  }
   // fields
   for (const f of FIELDS) {
     poly(ctx, [proj(f.x, 8, f.z), proj(f.x + f.w, 8, f.z), proj(f.x + f.w, 8, f.z + f.d), proj(f.x, 8, f.z + f.d)], f.colour);
@@ -100,8 +120,8 @@ export function drawWorld(ctx, p, mission, t) {
     const a = proj(r0.x, r0.alt + 1.4, z), b = proj(r0.x, r0.alt + 1.4, z + 34);
     if (a && b) { ctx.lineWidth = Math.max(1, a.s * 3); ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke(); }
   }
-  const thr = proj(r0.x, r0.alt + 2, r0.z0 + 8);
-  if (thr) { ctx.fillStyle = '#ffe9a0'; ctx.font = `700 ${Math.max(10, thr.s * 20)}px system-ui`; ctx.textAlign = 'center'; ctx.fillText('MAIL 07', thr.x, thr.y); }
+  const thr = proj(r0.x, r0.alt + 2, r0.z0 + 30);
+  if (thr && thr.fwd > 130) { ctx.fillStyle = '#ffe9a0'; ctx.font = `700 ${Math.max(9, Math.min(22, thr.s * 11))}px system-ui`; ctx.textAlign = 'center'; ctx.fillText('MAIL 07', thr.x, thr.y); }
   // rings
   RINGS.forEach((ring, i) => {
     const q = proj(ring.x, ring.alt, ring.z); if (!q || q.fwd > 3200) return;
